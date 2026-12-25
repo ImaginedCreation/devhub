@@ -2,19 +2,19 @@ import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-const START_MARK = "# GitHubNet Host Start";
-const END_MARK = "# GitHubNet Host End";
+const START_MARK = "# GitHub520 Host Start";
+const END_MARK = "# GitHub520 Host End";
 
-const GitHubNet_RAW = "521xueweihan/GitHubNet/main/hosts";
+const GITHUB520_RAW = "521xueweihan/GitHub520/main/hosts";
 
 const HOSTS_SOURCES = [
 	"https://raw.hellogithub.com/hosts",
-	`https://gh-proxy.org/https://raw.githubusercontent.com/${GitHubNet_RAW}`,
-	`https://v4.gh-proxy.org/https://raw.githubusercontent.com/${GitHubNet_RAW}`,
-	`https://v6.gh-proxy.org/https://raw.githubusercontent.com/${GitHubNet_RAW}`,
-	`https://cdn.gh-proxy.org/https://raw.githubusercontent.com/${GitHubNet_RAW}`,
-	"https://xget.xi-xu.me/gh/521xueweihan/GitHubNet/raw/main/hosts",
-	"https://cdn.jsdelivr.net/gh/521xueweihan/GitHubNet@main/hosts",
+	`https://gh-proxy.org/https://raw.githubusercontent.com/${GITHUB520_RAW}`,
+	`https://v4.gh-proxy.org/https://raw.githubusercontent.com/${GITHUB520_RAW}`,
+	`https://v6.gh-proxy.org/https://raw.githubusercontent.com/${GITHUB520_RAW}`,
+	`https://cdn.gh-proxy.org/https://raw.githubusercontent.com/${GITHUB520_RAW}`,
+	"https://xget.xi-xu.me/gh/521xueweihan/GitHub520/raw/main/hosts",
+	"https://cdn.jsdelivr.net/gh/521xueweihan/GitHub520@main/hosts",
 ];
 
 const ENTRY_PATTERN = /^\s*\d{1,3}(?:\.\d{1,3}){3}\s+\S+/;
@@ -72,7 +72,7 @@ export function extractUpdateTime(content: string): string | null {
 
 export function validateHostsContent(content: string): number {
 	if (!content.includes(START_MARK) || !content.includes(END_MARK)) {
-		throw new Error("内容缺少 GitHubNet 起止标记");
+		throw new Error("内容缺少 GitHub520 起止标记");
 	}
 	if (/<!doctype|<html/i.test(content)) {
 		throw new Error("返回的是 HTML 页面，不是 hosts 内容");
@@ -96,14 +96,14 @@ export function removeBlock(text: string): { text: string; removed: number } {
 		const trimmed = line.trim();
 		if (trimmed === START_MARK) {
 			if (inBlock) {
-				throw new Error("hosts 中存在嵌套的 GitHubNet Start 标记");
+				throw new Error("hosts 中存在嵌套的 GitHub520 Start 标记");
 			}
 			inBlock = true;
 			continue;
 		}
 		if (trimmed === END_MARK) {
 			if (!inBlock) {
-				throw new Error("hosts 中存在 GitHubNet End 但没有对应的 Start");
+				throw new Error("hosts 中存在 GitHub520 End 但没有对应的 Start");
 			}
 			inBlock = false;
 			continue;
@@ -116,7 +116,7 @@ export function removeBlock(text: string): { text: string; removed: number } {
 	}
 
 	if (inBlock) {
-		throw new Error("hosts 中的 GitHubNet 块缺少 End 标记，已中止");
+		throw new Error("hosts 中的 GitHub520 块缺少 End 标记，已中止");
 	}
 
 	return { text: kept.join(""), removed };
@@ -267,7 +267,7 @@ async function enable(): Promise<number> {
 	writeHostsAtomic(filePath, next);
 	flushDns();
 
-	console.log("✅ 已开启 GitHubNet hosts");
+	console.log("✅ 已开启 GitHub520 hosts");
 	console.log(`   来源: ${source}`);
 	console.log(`   更新时间: ${updateTime ?? "未知"}`);
 	console.log(`   条目: ${entries}`);
@@ -286,7 +286,7 @@ async function disable(): Promise<number> {
 	const existing = fs.readFileSync(filePath, "utf8");
 	const { text, removed } = removeBlock(existing);
 	if (removed === 0 && !existing.includes(START_MARK)) {
-		console.log("GitHubNet 未开启，无需关闭");
+		console.log("GitHub520 未开启，无需关闭");
 		return 0;
 	}
 	if (!requireAdmin()) return 1;
@@ -299,7 +299,7 @@ async function disable(): Promise<number> {
 	writeHostsAtomic(filePath, next);
 	flushDns();
 
-	console.log(`✅ 已关闭 GitHubNet hosts（移除 ${removed} 条）`);
+	console.log(`✅ 已关闭 GitHub520 hosts（移除 ${removed} 条）`);
 	console.log(`   路径: ${filePath}`);
 	if (backup) console.log(`   备份: ${backup}`);
 	return 0;
@@ -316,7 +316,7 @@ function status(): number {
 	const enabled = content.includes(START_MARK) && content.includes(END_MARK);
 	const entries = enabled ? countBlockEntries(content) : 0;
 
-	console.log(`GitHubNet hosts: ${enabled ? "已开启" : "未开启"}`);
+	console.log(`GitHub520 hosts: ${enabled ? "已开启" : "未开启"}`);
 	console.log(`   路径: ${filePath}`);
 	if (enabled) {
 		const updateTime = extractUpdateTime(content);
@@ -329,7 +329,7 @@ function status(): number {
 function printUsage(): void {
 	console.log("用法：");
 	console.log("  bun github-net.ts on       开启（拉取最新 hosts 并写入）");
-	console.log("  bun github-net.ts off      关闭（移除 GitHubNet 块）");
+	console.log("  bun github-net.ts off      关闭（移除 GitHub520 块）");
 	console.log("  bun github-net.ts status   查看状态");
 }
 
